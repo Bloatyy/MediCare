@@ -1,0 +1,386 @@
+/* GENERATED FILE — do not edit directly.
+   Source: packages/shared/design-tokens/tokens.css
+   Target: prescriptions.css
+   Run `npm run design:tokens` after changing the source file. */
+
+/* ==========================================================================
+   Prescription layer - upload, history and the pharmacist review queue
+   ========================================================================== */
+
+.mc-page-title {
+  margin-top: var(--mc-space-3);
+  font-size: clamp(1.75rem, 1.2rem + 2vw, var(--mc-text-4xl));
+}
+
+.mc-page-lead {
+  max-width: 62ch;
+  margin-top: var(--mc-space-4);
+  color: var(--mc-text-muted);
+  font-size: var(--mc-text-lg);
+}
+
+/* --- Lists --------------------------------------------------------------- */
+
+.mc-prescriptions__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mc-space-3);
+  margin-top: var(--mc-space-8);
+}
+
+.mc-prescriptions__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mc-space-3);
+}
+
+.mc-prescription-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mc-space-4);
+  margin-top: var(--mc-space-8);
+}
+
+.mc-prescription-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--mc-space-4);
+  padding: var(--mc-space-5);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius-lg);
+  background-color: var(--mc-surface);
+  box-shadow: var(--mc-shadow-sm);
+  transition:
+    border-color var(--mc-duration-base) var(--mc-ease-out),
+    transform var(--mc-duration-base) var(--mc-ease-out),
+    box-shadow var(--mc-duration-base) var(--mc-ease-out);
+}
+
+.mc-prescription-card:hover {
+  border-color: var(--mc-brand-200);
+  transform: translateY(-2px);
+  box-shadow: var(--mc-shadow-md);
+}
+
+.mc-prescription-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: var(--mc-radius-md);
+  background-color: var(--mc-primary-soft);
+  color: var(--mc-primary);
+}
+
+.mc-prescription-card__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.mc-prescription-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mc-space-3);
+}
+
+.mc-prescription-card__title {
+  font-size: var(--mc-text-lg);
+  overflow-wrap: anywhere;
+}
+
+.mc-prescription-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mc-space-4);
+  margin-top: var(--mc-space-2);
+  color: var(--mc-text-muted);
+  font-size: var(--mc-text-sm);
+}
+
+.mc-prescription-card__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mc-space-2);
+}
+
+.mc-prescription-card__reason {
+  margin-top: var(--mc-space-3);
+  padding: var(--mc-space-3) var(--mc-space-4);
+  border-radius: var(--mc-radius-md);
+  background-color: rgba(226, 84, 125, 0.1);
+  color: #b63760;
+  font-size: var(--mc-text-sm);
+}
+
+.mc-prescription-card__note {
+  margin-top: var(--mc-space-2);
+  color: var(--mc-text-subtle);
+  font-size: var(--mc-text-sm);
+}
+
+.mc-prescription-card__actions {
+  flex: 0 0 auto;
+}
+
+.mc-prescription-card--skeleton {
+  pointer-events: none;
+}
+
+/* --- Upload -------------------------------------------------------------- */
+
+.mc-upload {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mc-space-4);
+}
+
+.mc-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--mc-space-2);
+  padding: var(--mc-space-8) var(--mc-space-6);
+  border: 2px dashed var(--mc-border-strong);
+  border-radius: var(--mc-radius-lg);
+  background-color: var(--mc-bg-subtle);
+  color: var(--mc-text-muted);
+  text-align: center;
+  transition:
+    border-color var(--mc-duration-base) var(--mc-ease-out),
+    background-color var(--mc-duration-base) var(--mc-ease-out);
+}
+
+.mc-dropzone--active {
+  border-color: var(--mc-primary);
+  background-color: var(--mc-primary-soft);
+}
+
+.mc-dropzone--invalid {
+  border-color: var(--mc-danger);
+}
+
+.mc-dropzone__title {
+  color: var(--mc-text);
+  font-weight: var(--mc-weight-semibold);
+}
+
+.mc-dropzone__hint {
+  font-size: var(--mc-text-sm);
+}
+
+.mc-dropzone__label {
+  margin-top: var(--mc-space-3);
+  padding: var(--mc-space-2) var(--mc-space-5);
+  border: 1px solid var(--mc-border-strong);
+  border-radius: var(--mc-radius-pill);
+  background-color: var(--mc-white);
+  color: var(--mc-text);
+  font-size: var(--mc-text-sm);
+  font-weight: var(--mc-weight-semibold);
+  cursor: pointer;
+  transition:
+    border-color var(--mc-duration-base) var(--mc-ease-out),
+    color var(--mc-duration-base) var(--mc-ease-out);
+}
+
+.mc-dropzone__label:hover {
+  border-color: var(--mc-brand-300);
+  color: var(--mc-brand-700);
+}
+
+.mc-upload__selection {
+  display: flex;
+  align-items: center;
+  gap: var(--mc-space-3);
+  padding: var(--mc-space-3) var(--mc-space-4);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius-md);
+  background-color: var(--mc-white);
+  color: var(--mc-text-muted);
+}
+
+.mc-upload__name {
+  flex: 1;
+  min-width: 0;
+  color: var(--mc-text);
+  font-weight: var(--mc-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.mc-upload__clear {
+  border: 0;
+  background: transparent;
+  color: var(--mc-primary);
+  font-size: var(--mc-text-sm);
+  font-weight: var(--mc-weight-semibold);
+  text-decoration: underline;
+}
+
+.mc-upload__clear:hover {
+  color: var(--mc-primary-hover);
+}
+
+/* --- Details ------------------------------------------------------------- */
+
+.mc-prescription-detail {
+  margin-top: var(--mc-space-6);
+}
+
+.mc-prescription-detail__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--mc-space-4);
+}
+
+.mc-prescription-detail__notice {
+  margin-top: var(--mc-space-6);
+  padding: var(--mc-space-4) var(--mc-space-5);
+  border-radius: var(--mc-radius-md);
+  background-color: var(--mc-primary-soft);
+  color: var(--mc-brand-700);
+  font-size: var(--mc-text-sm);
+}
+
+.mc-prescription-detail__reason {
+  margin-top: var(--mc-space-6);
+  padding: var(--mc-space-5);
+  border: 1px solid rgba(226, 84, 125, 0.28);
+  border-radius: var(--mc-radius-md);
+  background-color: rgba(226, 84, 125, 0.08);
+}
+
+.mc-prescription-detail__reason p {
+  margin-top: var(--mc-space-2);
+  color: #b63760;
+}
+
+.mc-prescription-detail__reason .mc-btn {
+  margin-top: var(--mc-space-4);
+}
+
+.mc-prescription-detail__history,
+.mc-prescription-detail__document {
+  margin-top: var(--mc-space-8);
+}
+
+.mc-prescription-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mc-space-3);
+}
+
+.mc-prescription-history li {
+  padding: var(--mc-space-4);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius-md);
+  background-color: var(--mc-white);
+  font-size: var(--mc-text-sm);
+}
+
+.mc-prescription-history__reason {
+  display: block;
+  margin-top: var(--mc-space-2);
+  color: var(--mc-text-muted);
+}
+
+/* --- Document preview ---------------------------------------------------- */
+
+.mc-document {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mc-space-3);
+  margin-top: var(--mc-space-4);
+}
+
+.mc-document__frame {
+  overflow: hidden;
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius-md);
+  background-color: var(--mc-bg-muted);
+}
+
+.mc-document__pdf {
+  display: block;
+  width: 100%;
+  height: 520px;
+  border: 0;
+}
+
+.mc-document__image {
+  width: 100%;
+  height: auto;
+}
+
+.mc-document--loading,
+.mc-document--error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--mc-space-3);
+  padding: var(--mc-space-8);
+  border: 1px dashed var(--mc-border-strong);
+  border-radius: var(--mc-radius-md);
+  color: var(--mc-text-muted);
+}
+
+.mc-document--error {
+  border-color: rgba(226, 84, 125, 0.4);
+  color: #b63760;
+}
+
+/* --- Review panel -------------------------------------------------------- */
+
+.mc-review-panel {
+  margin-top: var(--mc-space-8);
+  padding: var(--mc-space-6);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius-lg);
+  background-color: var(--mc-white);
+  box-shadow: var(--mc-shadow-sm);
+}
+
+.mc-review-panel__actions {
+  margin-top: var(--mc-space-5);
+}
+
+.mc-textarea {
+  width: 100%;
+  padding: var(--mc-space-3) var(--mc-space-4);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius-md);
+  background-color: var(--mc-white);
+  color: var(--mc-text);
+  resize: vertical;
+  transition:
+    border-color var(--mc-duration-base) var(--mc-ease-out),
+    box-shadow var(--mc-duration-base) var(--mc-ease-out);
+}
+
+.mc-textarea:focus-visible {
+  border-color: var(--mc-brand-300);
+  box-shadow: var(--mc-shadow-focus);
+  outline: none;
+}
+
+@media (max-width: 640px) {
+  .mc-prescription-card {
+    flex-direction: column;
+  }
+
+  .mc-prescription-card__actions {
+    width: 100%;
+  }
+
+  .mc-prescription-card__actions .mc-btn {
+    width: 100%;
+  }
+
+  .mc-document__pdf {
+    height: 380px;
+  }
+}

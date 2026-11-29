@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# Rule files that Next.js generates for AI agents on every dev run
+apps/next-app/AGENTS.md
+apps/next-app/CLAUDE.md
+
+# Environment files — never commit real credentials
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+
+# Test / coverage output
+coverage/
+.vitest/
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local storage — customer uploads must never be committed
+storage/
+
+# Misc
+.cache/
+.turbo/
+.vercel/
+*.pem
+npm-debug.log

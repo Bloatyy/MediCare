@@ -1,0 +1,338 @@
+/* GENERATED FILE — do not edit directly.
+   Source: packages/shared/design-tokens/tokens.css
+   Target: components.css
+   Run `npm run design:tokens` after changing the source file. */
+
+/* ==========================================================================
+   Component layer — buttons, badges, cards and form controls
+   ========================================================================== */
+
+/* --- Buttons ------------------------------------------------------------ */
+
+.mc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mc-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--mc-radius-pill);
+  font-weight: var(--mc-weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    transform var(--mc-duration-base) var(--mc-ease-out),
+    box-shadow var(--mc-duration-base) var(--mc-ease-out),
+    background-color var(--mc-duration-base) var(--mc-ease-out),
+    border-color var(--mc-duration-base) var(--mc-ease-out),
+    color var(--mc-duration-base) var(--mc-ease-out);
+}
+
+.mc-btn--sm {
+  padding: var(--mc-space-2) var(--mc-space-4);
+  font-size: var(--mc-text-sm);
+}
+
+.mc-btn--md {
+  padding: var(--mc-space-3) var(--mc-space-6);
+  font-size: var(--mc-text-base);
+}
+
+.mc-btn--lg {
+  padding: var(--mc-space-4) var(--mc-space-8);
+  font-size: var(--mc-text-base);
+}
+
+.mc-btn--block {
+  width: 100%;
+}
+
+.mc-btn--primary {
+  background-color: var(--mc-primary);
+  color: var(--mc-on-primary);
+  box-shadow: var(--mc-shadow-primary);
+}
+
+.mc-btn--primary:hover:not(:disabled) {
+  background-color: var(--mc-primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(var(--mc-brand-rgb), 0.32);
+}
+
+.mc-btn--primary:active:not(:disabled) {
+  background-color: var(--mc-primary-active);
+  transform: translateY(0);
+}
+
+.mc-btn--secondary {
+  background-color: var(--mc-white);
+  color: var(--mc-text);
+  border-color: var(--mc-border-strong);
+  box-shadow: var(--mc-shadow-xs);
+}
+
+.mc-btn--secondary:hover:not(:disabled) {
+  border-color: var(--mc-brand-300);
+  color: var(--mc-brand-700);
+  transform: translateY(-2px);
+  box-shadow: var(--mc-shadow-sm);
+}
+
+.mc-btn--soft {
+  background-color: var(--mc-primary-soft);
+  color: var(--mc-brand-700);
+  border-color: var(--mc-primary-soft-border);
+}
+
+.mc-btn--soft:hover:not(:disabled) {
+  background-color: var(--mc-brand-100);
+  transform: translateY(-2px);
+}
+
+.mc-btn--ghost {
+  background-color: transparent;
+  color: var(--mc-text-muted);
+}
+
+.mc-btn--ghost:hover:not(:disabled) {
+  background-color: var(--mc-bg-muted);
+  color: var(--mc-text);
+}
+
+.mc-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+.mc-btn__icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* --- Icon buttons -------------------------------------------------------- */
+
+.mc-icon-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius-pill);
+  background-color: var(--mc-white);
+  color: var(--mc-text-muted);
+  transition:
+    color var(--mc-duration-base) var(--mc-ease-out),
+    border-color var(--mc-duration-base) var(--mc-ease-out),
+    background-color var(--mc-duration-base) var(--mc-ease-out),
+    transform var(--mc-duration-base) var(--mc-ease-out);
+}
+
+.mc-icon-button:hover {
+  color: var(--mc-primary);
+  border-color: var(--mc-brand-200);
+  background-color: var(--mc-primary-soft);
+  transform: translateY(-2px);
+}
+
+.mc-icon-button__badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding-inline: 5px;
+  border-radius: var(--mc-radius-pill);
+  background-color: var(--mc-danger);
+  color: var(--mc-white);
+  font-size: var(--mc-text-xs);
+  font-weight: var(--mc-weight-bold);
+  line-height: 20px;
+  text-align: center;
+}
+
+/* --- Badges & pills ------------------------------------------------------ */
+
+.mc-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mc-space-2);
+  padding: var(--mc-space-1) var(--mc-space-3);
+  border-radius: var(--mc-radius-pill);
+  background-color: var(--mc-primary-soft);
+  color: var(--mc-brand-700);
+  font-size: var(--mc-text-xs);
+  font-weight: var(--mc-weight-semibold);
+  letter-spacing: var(--mc-tracking-wide);
+  text-transform: uppercase;
+}
+
+.mc-badge--accent {
+  background-color: rgba(246, 185, 59, 0.16);
+  color: #96631a;
+}
+
+.mc-badge--danger {
+  background-color: rgba(226, 84, 125, 0.14);
+  color: #b63760;
+}
+
+.mc-badge--neutral {
+  background-color: var(--mc-bg-muted);
+  color: var(--mc-text-muted);
+}
+
+/* --- Eyebrow / section heading ------------------------------------------ */
+
+.mc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mc-space-2);
+  color: var(--mc-brand-700);
+  font-size: var(--mc-text-sm);
+  font-weight: var(--mc-weight-semibold);
+  letter-spacing: var(--mc-tracking-wide);
+  text-transform: uppercase;
+}
+
+.mc-section-heading {
+  max-width: 62ch;
+  margin-bottom: var(--mc-space-10);
+}
+
+.mc-section-heading--center {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.mc-section-heading__title {
+  margin-top: var(--mc-space-3);
+  font-size: clamp(1.75rem, 1.2rem + 2vw, var(--mc-text-4xl));
+}
+
+.mc-section-heading__description {
+  margin-top: var(--mc-space-4);
+  color: var(--mc-text-muted);
+  font-size: var(--mc-text-lg);
+}
+
+/* --- Cards --------------------------------------------------------------- */
+
+.mc-card {
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius-lg);
+  background-color: var(--mc-surface);
+  box-shadow: var(--mc-shadow-sm);
+}
+
+/* --- Logo ---------------------------------------------------------------- */
+
+.mc-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mc-space-3);
+  font-family: var(--mc-font-display);
+  font-size: var(--mc-text-xl);
+  font-weight: var(--mc-weight-bold);
+  letter-spacing: var(--mc-tracking-tight);
+  color: var(--mc-text);
+}
+
+.mc-logo__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--mc-brand-400) 0%, var(--mc-brand-700) 100%);
+  color: var(--mc-white);
+  box-shadow: var(--mc-shadow-primary);
+}
+
+.mc-logo__plus {
+  color: var(--mc-primary);
+}
+
+.mc-logo--inverse {
+  color: var(--mc-white);
+}
+
+.mc-logo--inverse .mc-logo__plus {
+  color: var(--mc-brand-300);
+}
+
+.mc-logo--inverse .mc-logo__mark {
+  box-shadow: none;
+}
+
+.mc-link-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mc-space-2);
+  color: var(--mc-brand-700);
+  font-weight: var(--mc-weight-semibold);
+  transition: gap var(--mc-duration-base) var(--mc-ease-out);
+}
+
+.mc-link-arrow:hover {
+  gap: var(--mc-space-3);
+}
+
+/* --- Forms --------------------------------------------------------------- */
+
+.mc-field {
+  display: flex;
+  align-items: center;
+  gap: var(--mc-space-3);
+  width: 100%;
+  padding: var(--mc-space-3) var(--mc-space-5);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius-pill);
+  background-color: var(--mc-white);
+  color: var(--mc-text-muted);
+  transition:
+    border-color var(--mc-duration-base) var(--mc-ease-out),
+    box-shadow var(--mc-duration-base) var(--mc-ease-out);
+}
+
+.mc-field:focus-within {
+  border-color: var(--mc-brand-300);
+  box-shadow: var(--mc-shadow-focus);
+}
+
+.mc-field__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--mc-text);
+}
+
+.mc-field__input::placeholder {
+  color: var(--mc-text-subtle);
+}
+
+.mc-field__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--mc-radius-pill);
+  background-color: var(--mc-primary);
+  color: var(--mc-on-primary);
+  transition: background-color var(--mc-duration-base) var(--mc-ease-out);
+}
+
+.mc-field__submit:hover {
+  background-color: var(--mc-primary-hover);
+}
+
+.mc-form-note {
+  color: var(--mc-text-subtle);
+  font-size: var(--mc-text-sm);
+}

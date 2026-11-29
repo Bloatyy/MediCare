@@ -1,0 +1,111 @@
+/* ==========================================================================
+   Motion layer — entrance animations, scroll reveals and reduced motion
+   ========================================================================== */
+
+@keyframes mc-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mc-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mc-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes mc-pulse-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+/* --- Entrance animations ------------------------------------------------- */
+
+.mc-animate {
+  animation: mc-fade-up var(--mc-duration-slower) var(--mc-ease-out) both;
+}
+
+.mc-animate--1 {
+  animation-delay: 80ms;
+}
+
+.mc-animate--2 {
+  animation-delay: 160ms;
+}
+
+.mc-animate--3 {
+  animation-delay: 240ms;
+}
+
+.mc-animate--4 {
+  animation-delay: 320ms;
+}
+
+.mc-animate--5 {
+  animation-delay: 400ms;
+}
+
+/* --- Scroll reveal ------------------------------------------------------- */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity var(--mc-duration-slower) var(--mc-ease-out),
+    transform var(--mc-duration-slower) var(--mc-ease-out);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* --- Reduced motion ------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
