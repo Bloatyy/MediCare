@@ -189,6 +189,11 @@ export function OrderDetailView({ initialOrder }: OrderDetailViewProps) {
               <strong>Status:</strong>{' '}
               {PAYMENT_STATUS_LABELS[order.paymentStatus] ?? order.paymentStatus}
             </p>
+            {order.paymentReference ? (
+              <p>
+                <strong>Reference:</strong> {order.paymentReference}
+              </p>
+            ) : null}
           </div>
         </div>
       </div>

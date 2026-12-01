@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { CART_LIMITS, PAYMENT_METHOD_VALUES } from '@medicare/shared';
+import { CART_LIMITS, PAYMENT_METHODS, PAYMENT_METHOD_VALUES } from '@medicare/shared';
 
 const MEDICINE_ID_PATTERN = /^[a-f0-9]{24}$/i;
 const PHONE_PATTERN = /^\+?[0-9][0-9\s-]{5,18}$/;
@@ -103,6 +103,34 @@ export const deliveryAddressSchema = z
   })
   .strict();
 
+/** Razorpay verification fields sent after the Razorpay browser checkout completes. */
+export const razorpayVerificationSchema = z
+  .object({
+    razorpayOrderId: z
+      .string({ error: 'The Razorpay order id is required' })
+      .trim()
+      .min(4, 'Invalid Razorpay order id')
+      .max(128, 'Invalid Razorpay order id'),
+    razorpayPaymentId: z
+      .string({ error: 'The Razorpay payment id is required' })
+      .trim()
+      .min(4, 'Invalid Razorpay payment id')
+      .max(128, 'Invalid Razorpay payment id'),
+    razorpaySignature: z
+      .string({ error: 'The Razorpay payment signature is required' })
+      .trim()
+      .min(16, 'Invalid Razorpay payment signature')
+      .max(256, 'Invalid Razorpay payment signature'),
+  })
+  .strict();
+
+/** The body of POST /api/checkout/razorpay/order. */
+export const createRazorpayOrderSchema = z
+  .object({
+    deliveryAddress: deliveryAddressSchema,
+  })
+  .strict();
+
 /**
  * The body of POST /api/checkout.
  *
@@ -115,8 +143,18 @@ export const checkoutSchema = z
     paymentMethod: z.enum(PAYMENT_METHOD_VALUES, {
       error: 'The payment method is not supported',
     }),
+    razorpay: razorpayVerificationSchema.optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((value, ctx) => {
+    if (value.paymentMethod === PAYMENT_METHODS.RAZORPAY && !value.razorpay) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['razorpay'],
+        message: 'Razorpay payment verification details are required for online checkout',
+      });
+    }
+  });
 
 /**
  * The idempotency key of a checkout.
@@ -148,6 +186,19 @@ export function parseAddCartItemPayload(payload: unknown): z.infer<typeof addCar
 /** Validates the body of PATCH /api/cart/items/:medicineId. */
 export function parseUpdateCartItemPayload(payload: unknown): z.infer<typeof updateCartItemSchema> {
   const result = updateCartItemSchema.safeParse(payload);
+
+  if (!result.success) {
+    throw result.error;
+  }
+
+  return result.data;
+}
+
+/** Validates the body of POST /api/checkout/razorpay/order. */
+export function parseCreateRazorpayOrderPayload(
+  payload: unknown,
+): z.infer<typeof createRazorpayOrderSchema> {
+  const result = createRazorpayOrderSchema.safeParse(payload);
 
   if (!result.success) {
     throw result.error;

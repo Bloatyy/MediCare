@@ -1067,14 +1067,15 @@ const CATALOGUE: SeedMedicine[] = [
  * Product photos.
  *
  * Every photo is from Unsplash (free for commercial use under the Unsplash
- * licence) and was checked by eye to show what it claims. A medicine only gets
- * a photo that genuinely fits its form: blister packs and loose tablets for
- * tablets, capsules for capsules, a supplement scoop for protein powder and a
- * blood pressure cuff for the monitor. Everything else (creams, syrups, kits,
- * devices, drops) has no photo on purpose, and the storefronts draw their
- * illustrated product tile instead: a wrong photo is worse than none.
+ * licence) and was checked by eye to show what it claims. Copies of those
+ * verified photos are served locally from /images/medicines/ in both
+ * storefronts so external CDN timeouts or network blocks never hide them. A
+ * medicine only gets a photo that genuinely fits its form: blister packs and
+ * loose tablets for tablets, capsules for capsules, a supplement scoop for
+ * protein powder and a blood pressure cuff for the monitor. Everything else
+ * (creams, syrups, kits, devices, drops) keeps the illustrated product tile.
  */
-const photo = (id: string): string => `https://images.unsplash.com/${id}?w=600&h=450&fit=crop&q=80`;
+const photo = (id: string): string => `/images/medicines/${id}.jpg`;
 
 const TABLET_PHOTOS = [
   photo('photo-1584308666744-24d5c474f2ae'), // blister strips on blue

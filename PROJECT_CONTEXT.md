@@ -185,8 +185,8 @@ or a stock of its own.
 line: `medicineId`, `name`, `brand`, `slug`, `price`, `quantity`,
 `lineTotal`, `requiresPrescription`, `prescriptionId?`),
 `deliveryAddress` (the snapshot), `subtotal`, `shipping`, `total`,
-`itemCount`, `paymentMethod` (`cod`), `paymentStatus` (`pending` |
-`paid` | `failed`), `status` (`placed`), `createdAt`, `updatedAt`.
+`itemCount`, `paymentMethod` (`cod` | `razorpay`), `paymentStatus` (`pending` |
+`paid` | `failed`), `paymentReference?` (unique, sparse), `status` (`placed`), `createdAt`, `updatedAt`.
 
 The item and address values are snapshots: a later price change, a renamed
 medicine or a changed address never rewrites the history of an order. The
@@ -433,13 +433,15 @@ attempt and keeps it in memory only.
 
 ### The payment
 
-No payment gateway is integrated and the project documents no payment
-decision, so `apps/backend/src/services/payment.service.ts` is a
-deliberately small abstraction with exactly one method: cash on delivery.
-The order is created with `paymentStatus: 'pending'` and the money is
-collected when the order is delivered. The shipping charge is 0, because the
-project defines no delivery tariff; both fields exist from the first order so
-a later module can fill them without rewriting the stored orders.
+`apps/backend/src/services/payment.service.ts` supports both Cash on Delivery
+(`cod`, starting with `paymentStatus: 'pending'`) and Razorpay Test Mode
+(`razorpay`) in the Next.js storefront. When `RAZORPAY_KEY_ID` and
+`RAZORPAY_KEY_SECRET` are configured, `POST /api/checkout/razorpay/order`
+creates an INR Razorpay order for the server-calculated total and `POST /api/checkout`
+verifies the HMAC-SHA256 payment signature, order ownership, and order amount
+before marking the order `paymentStatus: 'paid'` and storing `paymentReference`.
+The shipping charge is 0, because the project defines no delivery tariff; both
+fields exist from the first order so a tariff can be added without rewriting stored orders.
 
 ## API conventions
 

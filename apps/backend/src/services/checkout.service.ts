@@ -2,7 +2,12 @@ import mongoose from 'mongoose';
 import type { ClientSession, HydratedDocument } from 'mongoose';
 import { Types } from 'mongoose';
 
-import { CHECKOUT_ISSUES, PRESCRIPTION_READINESS, SHIPPING_CHARGE } from '@medicare/shared';
+import {
+  CHECKOUT_ISSUES,
+  PAYMENT_METHODS,
+  PRESCRIPTION_READINESS,
+  SHIPPING_CHARGE,
+} from '@medicare/shared';
 import type {
   CheckoutIssue,
   CheckoutSummaryItem,
@@ -11,6 +16,8 @@ import type {
   Order,
   PaymentMethod,
   PrescriptionReadiness,
+  RazorpayOrderPayload,
+  RazorpayVerificationInput,
 } from '@medicare/shared';
 
 import { supportsTransactions } from '../config/database.js';
@@ -26,7 +33,13 @@ import {
   generateOrderNumber,
   type OrderLineInput,
 } from './order.service.js';
-import { createPaymentPlan, listSupportedPaymentMethods } from './payment.service.js';
+import {
+  createPaymentPlan,
+  createRazorpayGatewayOrder,
+  isRazorpayConfigured,
+  listSupportedPaymentMethods,
+  verifyRazorpayCheckoutPayment,
+} from './payment.service.js';
 import { readPrescriptionState } from './prescriptionAccess.service.js';
 
 type MedicineDocument = HydratedDocument<MedicineRecord>;
@@ -43,6 +56,8 @@ export interface PlaceOrderInput {
   userId: string;
   deliveryAddress: DeliveryAddress;
   paymentMethod: PaymentMethod;
+  razorpay?: RazorpayVerificationInput;
+  paymentReference?: string;
   idempotencyKey?: string;
 }
 
@@ -217,6 +232,7 @@ export async function buildCheckoutSummary(userId: string): Promise<CheckoutSumm
     totals: payload.totals,
     deliveryAddress: await readStoredAddress(userId),
     paymentMethods: listSupportedPaymentMethods(),
+    razorpayConfigured: isRazorpayConfigured(),
     approvedPrescriptionCount: prescriptionState.approvedIds.length,
     prescriptionItemCount: prescriptionLines.length,
     issues,
@@ -368,7 +384,7 @@ async function executeCheckout(
   await reserveStock(plan.lines, session);
 
   try {
-    const payment = createPaymentPlan(input.paymentMethod);
+    const payment = createPaymentPlan(input.paymentMethod, input.paymentReference);
     const items: OrderLineInput[] = plan.lines.map((line) => ({
       medicineId: line.medicine._id,
       name: line.medicine.name,
@@ -392,6 +408,7 @@ async function executeCheckout(
         total: plan.total,
         paymentMethod: payment.method,
         paymentStatus: payment.status,
+        paymentReference: payment.reference,
         ...(input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : {}),
       },
       session,
@@ -426,6 +443,28 @@ async function executeCheckout(
 }
 
 /**
+ * Initiates a Razorpay order after verifying the cart, stock, and prescription rules.
+ */
+export async function createRazorpayOrderForCheckout(
+  userId: string,
+  deliveryAddress: DeliveryAddress,
+): Promise<RazorpayOrderPayload> {
+  const plan = await buildCheckoutPlan(userId);
+  const user = await User.findById(userId).select('name email phone').lean().exec();
+  const gatewayOrder = await createRazorpayGatewayOrder({
+    amountInr: plan.total,
+    userId,
+  });
+
+  return {
+    ...gatewayOrder,
+    customerName: deliveryAddress.fullName || user?.name || 'Customer',
+    customerEmail: user?.email ?? '',
+    customerPhone: deliveryAddress.phone || user?.phone || '',
+  };
+}
+
+/**
  * Places the order of a customer.
  *
  * The stock reservation, the order and the emptying of the cart run in one
@@ -444,6 +483,29 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   }
 
   const plan = await buildCheckoutPlan(input.userId);
+  let verifiedPaymentReference = input.paymentReference;
+
+  if (input.paymentMethod === PAYMENT_METHODS.RAZORPAY) {
+    if (!input.razorpay) {
+      throw new ApiError(
+        400,
+        'PAYMENT_VERIFICATION_REQUIRED',
+        'Razorpay payment verification details are required.',
+      );
+    }
+
+    const verified = await verifyRazorpayCheckoutPayment({
+      verification: input.razorpay,
+      expectedAmountInr: plan.total,
+      userId: input.userId,
+    });
+    verifiedPaymentReference = verified.paymentReference;
+  }
+
+  const checkoutInput: PlaceOrderInput = {
+    ...input,
+    ...(verifiedPaymentReference ? { paymentReference: verifiedPaymentReference } : {}),
+  };
 
   try {
     if (await supportsTransactions()) {
@@ -453,7 +515,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
         let order: Order | undefined;
 
         await session.withTransaction(async () => {
-          order = await executeCheckout(input.userId, plan, input, session);
+          order = await executeCheckout(input.userId, plan, checkoutInput, session);
         });
 
         await session.endSession();
@@ -465,7 +527,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
       }
     }
 
-    const order = await executeCheckout(input.userId, plan, input);
+    const order = await executeCheckout(input.userId, plan, checkoutInput);
 
     return { order, duplicate: false };
   } catch (error) {

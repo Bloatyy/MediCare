@@ -71,7 +71,6 @@ export function MedicineVisual({
           className="mc-medicine-visual__photo"
           src={imageUrl}
           alt={name ? name + ' product photo' : 'Product photo'}
-          loading="lazy"
           decoding="async"
           onError={() => setFailedUrl(imageUrl)}
         />

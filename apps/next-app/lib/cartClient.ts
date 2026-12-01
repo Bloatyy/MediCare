@@ -8,8 +8,10 @@ import type {
   CartPayload,
   CheckoutInput,
   CheckoutSummaryPayload,
+  DeliveryAddress,
   Order,
   OrderConfirmationPayload,
+  RazorpayOrderPayload,
 } from '@medicare/shared';
 
 import { apiRequest, ApiRequestError, PUBLIC_API_BASE_URL } from './api';
@@ -103,6 +105,16 @@ export async function clearCart(): Promise<CartPayload> {
 /** Reads the summary of the checkout. */
 export async function getCheckoutSummary(): Promise<CheckoutSummaryPayload> {
   return apiRequest<CheckoutSummaryPayload>(CHECKOUT_ROUTES.summary, BROWSER_OPTIONS);
+}
+
+/** Initiates a Razorpay order for the authenticated customer's cart. */
+export async function createRazorpayOrder(
+  deliveryAddress: DeliveryAddress,
+): Promise<RazorpayOrderPayload> {
+  return csrfRequest<RazorpayOrderPayload>(CHECKOUT_ROUTES.razorpayOrder, {
+    method: 'POST',
+    body: { deliveryAddress },
+  });
 }
 
 /**

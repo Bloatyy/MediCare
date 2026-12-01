@@ -841,9 +841,12 @@ main [id] {
   scroll-margin-top: 140px;
 }
 
-/* --- Modal (sign-in prompt) ---------------------------------------------- */
+/* --- Sign-in prompt ------------------------------------------------------ */
 
-.mc-modal {
+/* Its own class names: .mc-modal already belongs to the order-cancel dialog
+   (orders.css), whose max-width squeezed this prompt into a 480px strip. */
+
+.mc-auth-prompt {
   position: fixed;
   inset: 0;
   z-index: 200;
@@ -852,7 +855,7 @@ main [id] {
   padding: var(--mc-space-4);
 }
 
-.mc-modal__backdrop {
+.mc-auth-prompt__backdrop {
   position: absolute;
   inset: 0;
   background-color: rgba(8, 19, 37, 0.55);
@@ -861,7 +864,7 @@ main [id] {
   animation: mc-fade-backdrop var(--mc-duration-slow) var(--mc-ease-out) both;
 }
 
-.mc-modal__dialog {
+.mc-auth-prompt__dialog {
   position: relative;
   width: min(420px, 100%);
   max-height: calc(100vh - 2rem);
@@ -875,7 +878,7 @@ main [id] {
 }
 
 /* A soft blue wash behind the emblem. */
-.mc-modal__dialog::before {
+.mc-auth-prompt__dialog::before {
   content: '';
   position: absolute;
   inset: 0 0 auto;
@@ -885,11 +888,11 @@ main [id] {
   pointer-events: none;
 }
 
-.mc-modal__dialog > * {
+.mc-auth-prompt__dialog > * {
   position: relative;
 }
 
-.mc-modal__close {
+.mc-auth-prompt__close {
   position: absolute;
   top: var(--mc-space-4);
   right: var(--mc-space-4);
@@ -905,37 +908,37 @@ main [id] {
   box-shadow: var(--mc-shadow-card);
 }
 
-.mc-modal__close:hover {
+.mc-auth-prompt__close:hover {
   color: var(--mc-text);
 }
 
-.mc-modal__emblem {
+.mc-auth-prompt__emblem {
   display: inline-block;
 }
 
-.mc-modal__emblem .mc-logo__emblem {
+.mc-auth-prompt__emblem .mc-logo__emblem {
   width: 56px;
   height: 56px;
 }
 
-.mc-modal__title {
+.mc-auth-prompt__title {
   margin-top: var(--mc-space-4);
   font-family: var(--mc-font-display);
   font-size: var(--mc-text-2xl);
 }
 
-.mc-modal__text {
+.mc-auth-prompt__text {
   margin-top: var(--mc-space-2);
   color: var(--mc-text-muted);
 }
 
-.mc-modal__actions {
+.mc-auth-prompt__actions {
   display: grid;
   gap: var(--mc-space-3);
   margin-top: var(--mc-space-6);
 }
 
-.mc-modal__note {
+.mc-auth-prompt__note {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -945,7 +948,7 @@ main [id] {
   font-size: var(--mc-text-xs);
 }
 
-.mc-modal__dismiss {
+.mc-auth-prompt__dismiss {
   margin-top: var(--mc-space-3);
   border: 0;
   background: none;
@@ -954,7 +957,7 @@ main [id] {
   font-weight: var(--mc-weight-semibold);
 }
 
-.mc-modal__dismiss:hover {
+.mc-auth-prompt__dismiss:hover {
   text-decoration: underline;
 }
 
@@ -979,8 +982,8 @@ main [id] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mc-modal__dialog,
-  .mc-modal__backdrop {
+  .mc-auth-prompt__dialog,
+  .mc-auth-prompt__backdrop {
     animation: none;
   }
 }
@@ -1582,4 +1585,16 @@ main [id] {
 
 .mc-search .mc-field__input {
   font-size: var(--mc-text-base);
+}
+
+/* The back link sits on its own line, above the page eyebrow. */
+.mc-detail__back {
+  display: flex;
+  width: max-content;
+  margin-bottom: var(--mc-space-4);
+}
+
+/* Room for the count badge so it never covers the label. */
+.mc-cart-button {
+  gap: var(--mc-space-3);
 }

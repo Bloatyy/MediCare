@@ -85,6 +85,21 @@ export interface PaymentMethodOption {
   label: string;
 }
 
+/** Payload of POST /api/checkout/razorpay/order. */
+export interface RazorpayOrderPayload {
+  /** Public Razorpay Key ID (safe to expose to browser, e.g. rzp_test_...). */
+  keyId: string;
+  /** Razorpay order identifier (`order_...`). */
+  orderId: string;
+  /** Amount in smallest currency subunit (paise for INR). */
+  amount: number;
+  currency: 'INR';
+  /** Customer prefill details resolved from the authenticated session / address. */
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+}
+
 /** Payload of GET /api/checkout/summary. */
 export interface CheckoutSummaryPayload {
   items: CheckoutSummaryItem[];
@@ -93,6 +108,8 @@ export interface CheckoutSummaryPayload {
   deliveryAddress: DeliveryAddress | null;
   /** The payment methods the API supports. */
   paymentMethods: PaymentMethodOption[];
+  /** Whether Razorpay test/live keys are configured on the backend. */
+  razorpayConfigured?: boolean;
   /** The number of approved prescriptions of the customer. */
   approvedPrescriptionCount: number;
   /** The number of prescription medicines in the cart. */
@@ -120,8 +137,16 @@ export interface DeliveryAddress {
   country: string;
 }
 
+/** Verification fields returned by the Razorpay Checkout browser modal. */
+export interface RazorpayVerificationInput {
+  razorpayOrderId: string;
+  razorpayPaymentId: string;
+  razorpaySignature: string;
+}
+
 /** The body of POST /api/checkout. */
 export interface CheckoutInput {
   deliveryAddress: DeliveryAddress;
   paymentMethod: PaymentMethod;
+  razorpay?: RazorpayVerificationInput;
 }

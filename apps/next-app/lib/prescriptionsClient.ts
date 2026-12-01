@@ -1,4 +1,5 @@
 import {
+  buildApiUrl,
   CSRF_HEADER_NAME,
   PRESCRIPTION_ROUTES,
   PRESCRIPTION_UPLOAD_FIELD_NAME,
@@ -29,7 +30,7 @@ export async function uploadPrescriptionClient(
   }
 
   const send = (token: string) => {
-    return fetch(`${PUBLIC_API_BASE_URL}${PRESCRIPTION_ROUTES.collection}`, {
+    return fetch(buildApiUrl(PUBLIC_API_BASE_URL, PRESCRIPTION_ROUTES.collection), {
       method: 'POST',
       credentials: 'include',
       headers: {

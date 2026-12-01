@@ -2,8 +2,10 @@ import { CHECKOUT_IDEMPOTENCY_HEADER, CHECKOUT_ROUTES } from '@medicare/shared';
 import type {
   CheckoutInput,
   CheckoutSummaryPayload,
+  DeliveryAddress,
   Order,
   OrderConfirmationPayload,
+  RazorpayOrderPayload,
 } from '@medicare/shared';
 
 import { apiRequest } from './apiClient';
@@ -33,6 +35,16 @@ export async function getCheckoutSummary(signal?: AbortSignal): Promise<Checkout
   );
 
   return response.data;
+}
+
+/** Initiates a Razorpay Test Mode order for the customer's current cart. */
+export async function createRazorpayOrder(
+  deliveryAddress: DeliveryAddress,
+): Promise<RazorpayOrderPayload> {
+  return csrfRequest<RazorpayOrderPayload>(CHECKOUT_ROUTES.razorpayOrder, {
+    method: 'POST',
+    body: JSON.stringify({ deliveryAddress }),
+  });
 }
 
 /**

@@ -41,6 +41,8 @@ export interface Order {
   status: OrderStatus;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
+  /** Gateway payment reference id (e.g. Razorpay pay_...) when paid online. */
+  paymentReference?: string | null;
   items: OrderItem[];
   /** The address the order is delivered to. */
   deliveryAddress: DeliveryAddress;

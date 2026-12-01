@@ -112,9 +112,13 @@ export default async function OrderPage({ params }: OrderPageProps) {
                     <span className="mc-next-steps__icon" aria-hidden="true">
                       <Banknote size={20} />
                     </span>
-                    <span className="mc-next-steps__title">Pay on delivery</span>
+                    <span className="mc-next-steps__title">
+                      {order.paymentStatus === 'paid' ? 'Payment received' : 'Pay on delivery'}
+                    </span>
                     <span className="mc-next-steps__text">
-                      {formatCurrency(order.total)} is collected when your medicines arrive.
+                      {order.paymentStatus === 'paid'
+                        ? `${formatCurrency(order.total)} paid online${order.paymentReference ? ` (${order.paymentReference})` : ''}.`
+                        : `${formatCurrency(order.total)} is collected when your medicines arrive.`}
                     </span>
                   </li>
                 </ol>

@@ -1,7 +1,9 @@
+import { createHmac } from 'node:crypto';
+
 import mongoose from 'mongoose';
 import request from 'supertest';
 import type { Response } from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   CHECKOUT_IDEMPOTENCY_HEADER,
@@ -9,6 +11,7 @@ import {
   SESSION_COOKIE_NAME,
 } from '@medicare/shared';
 
+import { resetEnvCache } from '../src/config/env.js';
 import { createSession } from '../src/services/session.service.js';
 import { hashPassword } from '../src/services/password.service.js';
 import { assertSafeTestDatabase, withTestDatabaseSuffix } from './helpers/testDatabase.js';
@@ -206,6 +209,7 @@ describeIntegration('the checkout against a real MongoDB', () => {
       expect(response.body.data.deliveryAddress).toBeNull();
       expect(response.body.data.paymentMethods).toEqual([
         { method: 'cod', label: 'Cash on delivery' },
+        { method: 'razorpay', label: 'Online payment (Razorpay)' },
       ]);
       expect(response.body.data.canCheckout).toBe(true);
       expect(response.body.data.issues).toEqual([]);
@@ -652,6 +656,157 @@ describeIntegration('the checkout against a real MongoDB', () => {
 
       expect(response.status).toBe(404);
       expect(response.body.error.code).toBe('ORDER_NOT_FOUND');
+    });
+  });
+
+  describe('Razorpay Test Mode checkout', () => {
+    const ORIGINAL_KEY_ID = process.env.RAZORPAY_KEY_ID;
+    const ORIGINAL_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET;
+    const TEST_KEY_ID = 'rzp_test_medicare_12345';
+    const TEST_KEY_SECRET = 'rzp_test_secret_abcdef123456';
+
+    beforeEach(() => {
+      process.env.RAZORPAY_KEY_ID = TEST_KEY_ID;
+      process.env.RAZORPAY_KEY_SECRET = TEST_KEY_SECRET;
+      resetEnvCache();
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      if (ORIGINAL_KEY_ID === undefined) {
+        delete process.env.RAZORPAY_KEY_ID;
+      } else {
+        process.env.RAZORPAY_KEY_ID = ORIGINAL_KEY_ID;
+      }
+      if (ORIGINAL_KEY_SECRET === undefined) {
+        delete process.env.RAZORPAY_KEY_SECRET;
+      } else {
+        process.env.RAZORPAY_KEY_SECRET = ORIGINAL_KEY_SECRET;
+      }
+      resetEnvCache();
+    });
+
+    it('creates a Razorpay order for verified cart totals and verifies payment on checkout', async () => {
+      const ada = await registerCustomer('ada-rzp@example.com');
+      const medicine = await createMedicineFixture(Medicine, {
+        name: 'Zinc Tablets',
+        price: 150,
+        stock: 10,
+      });
+
+      await addToCart(ada.cookie, medicine.id, 2);
+
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+        const url = String(input);
+        if (url === 'https://api.razorpay.com/v1/orders' && init?.method === 'POST') {
+          const payload = JSON.parse(String(init.body)) as {
+            amount: number;
+            currency: string;
+            notes?: { userId?: string };
+          };
+          expect(payload.amount).toBe(30000);
+          expect(payload.currency).toBe('INR');
+          return new globalThis.Response(
+            JSON.stringify({
+              id: 'order_TestRzp001',
+              amount: payload.amount,
+              currency: 'INR',
+              status: 'created',
+              notes: payload.notes,
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+
+        if (url === 'https://api.razorpay.com/v1/orders/order_TestRzp001') {
+          return new globalThis.Response(
+            JSON.stringify({
+              id: 'order_TestRzp001',
+              amount: 30000,
+              currency: 'INR',
+              status: 'paid',
+              notes: { userId: ada.userId },
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } },
+          );
+        }
+
+        return new globalThis.Response(null, { status: 404 });
+      });
+
+      const csrf1 = await issueCsrfToken();
+      const orderCreateRes = await request(app)
+        .post('/api/checkout/razorpay/order')
+        .set('Cookie', csrf1.cookie + '; ' + ada.cookie)
+        .set(CSRF_HEADER_NAME, csrf1.token)
+        .send({ deliveryAddress: ADDRESS });
+
+      expect(orderCreateRes.status).toBe(201);
+      expect(orderCreateRes.body.data.orderId).toBe('order_TestRzp001');
+      expect(orderCreateRes.body.data.keyId).toBe(TEST_KEY_ID);
+      expect(orderCreateRes.body.data.amount).toBe(30000);
+
+      const paymentId = 'pay_TestRzp999';
+      const validSignature = createHmac('sha256', TEST_KEY_SECRET)
+        .update('order_TestRzp001|' + paymentId)
+        .digest('hex');
+
+      const placeRes = await checkout(ada.cookie, {
+        paymentMethod: 'razorpay',
+        razorpay: {
+          razorpayOrderId: 'order_TestRzp001',
+          razorpayPaymentId: paymentId,
+          razorpaySignature: validSignature,
+        },
+      });
+
+      expect(placeRes.status).toBe(201);
+      expect(placeRes.body.data.order.paymentMethod).toBe('razorpay');
+      expect(placeRes.body.data.order.paymentStatus).toBe('paid');
+      expect(placeRes.body.data.order.paymentReference).toBe(paymentId);
+      expect(fetchSpy).toHaveBeenCalledTimes(2);
+
+      const updatedMed = await Medicine.findById(medicine.id).exec();
+      expect(updatedMed?.stock).toBe(8);
+    });
+
+    it('rejects Razorpay checkout when signature is forged and preserves stock and cart', async () => {
+      const ada = await registerCustomer('ada-forged@example.com');
+      const medicine = await createMedicineFixture(Medicine, {
+        name: 'Paracetamol',
+        price: 50,
+        stock: 5,
+      });
+
+      await addToCart(ada.cookie, medicine.id, 1);
+
+      const placeRes = await checkout(ada.cookie, {
+        paymentMethod: 'razorpay',
+        razorpay: {
+          razorpayOrderId: 'order_Forged001',
+          razorpayPaymentId: 'pay_Forged001',
+          razorpaySignature: 'f'.repeat(64),
+        },
+      });
+
+      expect(placeRes.status).toBe(400);
+      expect(placeRes.body.error.code).toBe('PAYMENT_VERIFICATION_FAILED');
+      expect(await Order.countDocuments({})).toBe(0);
+      expect((await Medicine.findById(medicine.id).exec())?.stock).toBe(5);
+      expect((await Cart.findOne({ userId: ada.userId }).exec())?.items).toHaveLength(1);
+    });
+
+    it('rejects Razorpay checkout when verification fields are omitted', async () => {
+      const ada = await registerCustomer('ada-missing-rzp@example.com');
+      const medicine = await createMedicineFixture(Medicine, { price: 80, stock: 5 });
+
+      await addToCart(ada.cookie, medicine.id, 1);
+
+      const placeRes = await checkout(ada.cookie, { paymentMethod: 'razorpay' });
+
+      expect(placeRes.status).toBe(400);
+      expect(placeRes.body.error.code).toBe('VALIDATION_ERROR');
+      expect(await Order.countDocuments({})).toBe(0);
     });
   });
 });

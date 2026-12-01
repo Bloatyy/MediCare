@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { LogIn, ShieldCheck, UserPlus, X } from 'lucide-react';
 
 import { LogoEmblem } from '../Logo';
@@ -43,6 +44,13 @@ export function AuthPromptProvider({ children }: AuthPromptProviderProps) {
   }, []);
 
   const isOpen = request !== null;
+  const pathname = usePathname();
+
+  // A page change (the Back button, a link elsewhere) closes the prompt, so it
+  // never stays on top of a page it no longer belongs to.
+  useEffect(() => {
+    setRequest(null);
+  }, [pathname]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -102,33 +110,38 @@ export function AuthPromptProvider({ children }: AuthPromptProviderProps) {
       {children}
 
       {request ? (
-        <div className="mc-modal">
-          <div className="mc-modal__backdrop" aria-hidden="true" onClick={close} />
+        <div className="mc-auth-prompt">
+          <div className="mc-auth-prompt__backdrop" aria-hidden="true" onClick={close} />
           <div
             ref={dialogRef}
-            className="mc-modal__dialog"
+            className="mc-auth-prompt__dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
             aria-describedby={textId}
           >
-            <button className="mc-modal__close" type="button" aria-label="Close" onClick={close}>
+            <button
+              className="mc-auth-prompt__close"
+              type="button"
+              aria-label="Close"
+              onClick={close}
+            >
               <X size={18} aria-hidden="true" />
             </button>
 
-            <span className="mc-modal__emblem" aria-hidden="true">
+            <span className="mc-auth-prompt__emblem" aria-hidden="true">
               <LogoEmblem />
             </span>
 
-            <h2 className="mc-modal__title" id={titleId}>
+            <h2 className="mc-auth-prompt__title" id={titleId}>
               Sign in to continue
             </h2>
-            <p className="mc-modal__text" id={textId}>
+            <p className="mc-auth-prompt__text" id={textId}>
               {request.message ??
                 'Sign in or create a free account to add medicines to your cart and order.'}
             </p>
 
-            <div className="mc-modal__actions">
+            <div className="mc-auth-prompt__actions">
               <a
                 className="mc-btn mc-btn--primary mc-btn--md mc-btn--block"
                 href={authPath('/login', request.returnPath)}
@@ -151,12 +164,12 @@ export function AuthPromptProvider({ children }: AuthPromptProviderProps) {
               </a>
             </div>
 
-            <p className="mc-modal__note">
+            <p className="mc-auth-prompt__note">
               <ShieldCheck size={14} aria-hidden="true" />
               Your details stay private. Prescriptions are seen only by our pharmacists.
             </p>
 
-            <button className="mc-modal__dismiss" type="button" onClick={close}>
+            <button className="mc-auth-prompt__dismiss" type="button" onClick={close}>
               Continue browsing
             </button>
           </div>

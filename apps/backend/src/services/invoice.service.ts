@@ -182,6 +182,7 @@ export function generateInvoiceHtml(order: Order, _customerName?: string, custom
         <p style="margin: 0 0 6px;"><strong>Order Status:</strong> ${escapeHtml(ORDER_STATUS_LABELS[order.status] ?? order.status)}</p>
         <p style="margin: 0 0 6px;"><strong>Payment Method:</strong> ${escapeHtml(PAYMENT_METHOD_LABELS[order.paymentMethod] ?? order.paymentMethod)}</p>
         <p style="margin: 0 0 6px;"><strong>Payment Status:</strong> ${escapeHtml(PAYMENT_STATUS_LABELS[order.paymentStatus] ?? order.paymentStatus)}</p>
+        ${order.paymentReference ? `<p style="margin: 0 0 6px;"><strong>Payment Reference:</strong> ${escapeHtml(order.paymentReference)}</p>` : ''}
       </div>
     </div>
 

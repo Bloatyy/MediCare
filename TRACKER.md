@@ -850,6 +850,19 @@ the repository; earlier entries are listed in module order.
       `design:tokens:check` up to date; navbar, suggestions, mega menu and
       photos checked in headless Edge in both storefronts.
 
+21. **2026-12-01 - Razorpay Test Mode payment gateway integrated in Next.js checkout.**
+    - **Shared (`@medicare/shared`):** Added `PAYMENT_METHODS.RAZORPAY` (`razorpay`), `CHECKOUT_ROUTES.razorpayOrder` (`/checkout/razorpay/order`), `RazorpayOrderPayload`, `RazorpayVerificationInput`, `razorpayConfigured` on `CheckoutSummaryPayload`, and `paymentReference` on `Order`.
+    - **Backend (`@medicare/backend`):**
+      - Validated optional `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in `envSchema` (paired requirement; non-production keys enforced to start with `rzp_test_`). Documented placeholders in `.env.example`.
+      - Updated `Order` schema with sparse unique `paymentReference` index to prevent duplicate use of the same payment ID.
+      - Implemented `createRazorpayGatewayOrder`, constant-time `verifyRazorpaySignature` (HMAC-SHA256), and `verifyRazorpayCheckoutPayment` (order amount, currency, and `userId` verification) in `src/services/payment.service.ts`.
+      - Added `POST /api/checkout/razorpay/order` and integrated signature + amount verification into `POST /api/checkout` before reserving inventory. Included `paymentReference` in invoice rendering.
+    - **Next.js (`@medicare/next-app`):**
+      - Created `lib/razorpay.ts` to dynamically load `https://checkout.razorpay.com/v1/checkout.js`.
+      - Added `createRazorpayOrder` to `lib/cartClient.ts`.
+      - Updated `CheckoutView.tsx` to offer Razorpay Test Mode alongside Cash on Delivery, open the Razorpay modal, verify payment on backend, and update order confirmation (`/order/[orderNumber]`) and order detail (`OrderDetailView.tsx`) views.
+    - **Tests:** Added unit tests in `tests/env.test.ts` and `tests/payment.service.test.ts`, plus integration tests against MongoDB in `tests/checkout.integration.test.ts` (order creation, signature verification, forged signature rejection, missing verification rejection).
+
 ## Known Issues
 
 Remove an entry only after the issue has been verified as fixed.
@@ -863,7 +876,7 @@ Remove an entry only after the issue has been verified as fixed.
 | 5   | No hosted CI pipeline is configured, even though the lint, typecheck, test and build scripts all exist. The backend integration suites also only run when `MONGODB_TEST_URI` points at a database whose name contains `test`.                                                                                                                                             | Resolved - verified Module 8|
 | 6   | `npm run format:check` reports style issues in 80 files that were already in the repository before this tracker was written (including `docs/ARCHITECTURE.md` and several source files). The files added or changed by this tracker are Prettier clean.                                                                                                                   | Open - verified 2026-11-01 |
 | 7   | The `Prescription` model has no medicine link, so an approved prescription cannot be matched to one specific prescription medicine. Module 5 therefore lets every prescription-required cart line consume one distinct approved prescription of that customer. A field with the medicine ids (or the ingredients) of the prescription is needed for a per-medicine proof. | Open - verified 2026-11-01 |
-| 8   | No payment gateway is integrated and the project documents no payment decision, so the order is placed with cash on delivery and the payment status `pending`. The shipping charge is 0 as well, because no delivery tariff is defined. Both fields exist from the first order.                                                                                           | Open - verified 2026-11-01 |
+| 8   | No payment gateway is integrated and the project documents no payment decision, so the order is placed with cash on delivery and the payment status `pending`. The shipping charge is 0 as well, because no delivery tariff is defined. Both fields exist from the first order.                                                                                           | Partially resolved - Razorpay Test Mode integrated for Next.js (2026-12-01); shipping tariff still 0 |
 | 10  | `npm run typecheck` and `npm run build` fail in `apps/backend` on two seed scripts that predate the UI work: `src/scripts/seedOrders.ts(314)` (possibly undefined) and `src/scripts/seedPrescriptions.ts(195)` (review `decision` typed as `string`).                                                                                                              | Resolved - verified 2026-11-27 |
 | 11  | Under full-suite load some React tests intermittently exceed the 1 s default `findBy` timeout (seen on `CartPage` and `OrdersPages`); re-running passes 77/77.                                                                                                                                                                                                                    | Resolved - verified 2026-11-27 |
 | 9   | The order is written together with the stock reservation in a MongoDB transaction when the deployment supports one. A standalone mongod (the local development setup) has no transactions, so the fallback returns the stock when a later step fails. The fallback is not atomic against a process crash between the two steps.                                           | Open - verified 2026-11-01 |

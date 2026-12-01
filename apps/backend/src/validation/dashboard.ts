@@ -68,7 +68,15 @@ export const adminMedicineSchema = z
     dosageForm: z.enum(DOSAGE_FORM_VALUES),
     strength: z.string().trim().max(60).optional(),
     packSize: z.string().trim().max(60).optional(),
-    imageUrl: z.string().trim().url().optional(),
+    imageUrl: z
+      .string()
+      .trim()
+      .max(500)
+      .refine(
+        (value) => value.startsWith('/images/') || z.string().url().safeParse(value).success,
+        'Image URL must be an http(s) URL or a local /images/ path',
+      )
+      .optional(),
     isActive: z.boolean().optional(),
   })
   .refine((data) => data.mrp >= data.price, {

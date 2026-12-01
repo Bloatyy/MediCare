@@ -6,11 +6,19 @@ import { requireCsrfToken } from '../middleware/csrf.js';
 import { requireAuth, requireAuthContext } from '../middleware/requireAuth.js';
 import { requireDatabaseConnection } from '../middleware/requireDatabase.js';
 import { requireRole } from '../middleware/requireRole.js';
-import { buildCheckoutSummary, placeOrder } from '../services/checkout.service.js';
+import {
+  buildCheckoutSummary,
+  createRazorpayOrderForCheckout,
+  placeOrder,
+} from '../services/checkout.service.js';
 import { assertOrderFound, findOrderByNumber } from '../services/order.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { sendSuccess } from '../utils/response.js';
-import { parseCheckoutPayload, parseIdempotencyKey } from '../validation/cart.js';
+import {
+  parseCheckoutPayload,
+  parseCreateRazorpayOrderPayload,
+  parseIdempotencyKey,
+} from '../validation/cart.js';
 
 export const checkoutRouter = Router();
 
@@ -45,6 +53,25 @@ checkoutRouter.get(
 );
 
 /**
+ * POST /api/checkout/razorpay/order -- initiates a Razorpay order for the current cart.
+ */
+checkoutRouter.post(
+  '/checkout/razorpay/order',
+  ...customerOnly,
+  requireCsrfToken,
+  asyncHandler(async (req, res) => {
+    const auth = requireAuthContext(req);
+    const input = parseCreateRazorpayOrderPayload(req.body);
+    const razorpayOrder = await createRazorpayOrderForCheckout(auth.user.id, {
+      ...input.deliveryAddress,
+      line2: input.deliveryAddress.line2 ?? null,
+    });
+
+    sendSuccess(res, 201, razorpayOrder);
+  }),
+);
+
+/**
  * POST /api/checkout -- places the order.
  *
  * The order is created from the cart of the session: the prices, the totals,
@@ -68,6 +95,7 @@ checkoutRouter.post(
         line2: input.deliveryAddress.line2 ?? null,
       },
       paymentMethod: input.paymentMethod,
+      ...(input.razorpay ? { razorpay: input.razorpay } : {}),
       ...(idempotencyKey ? { idempotencyKey } : {}),
     });
 

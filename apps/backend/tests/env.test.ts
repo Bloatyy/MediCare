@@ -86,6 +86,32 @@ describe('parseEnv', () => {
       parseEnv({ COOKIE_SAMESITE: 'none', COOKIE_SECURE: 'auto' }),
     ).toThrow(/COOKIE_SECURE must be true/);
   });
+
+  it('requires Razorpay key id and secret to be configured together', () => {
+    expect(() => parseEnv({ RAZORPAY_KEY_ID: 'rzp_test_12345' })).toThrow(
+      /RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET have to be configured together/,
+    );
+    expect(() => parseEnv({ RAZORPAY_KEY_SECRET: 'secret_12345' })).toThrow(
+      /RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET have to be configured together/,
+    );
+  });
+
+  it('requires test keys outside production and accepts valid test credentials', () => {
+    expect(() =>
+      parseEnv({
+        NODE_ENV: 'development',
+        RAZORPAY_KEY_ID: 'rzp_live_12345',
+        RAZORPAY_KEY_SECRET: 'secret_12345',
+      }),
+    ).toThrow(/must be a test key/);
+
+    const env = parseEnv({
+      NODE_ENV: 'development',
+      RAZORPAY_KEY_ID: 'rzp_test_12345',
+      RAZORPAY_KEY_SECRET: 'secret_12345',
+    });
+    expect(env.RAZORPAY_KEY_ID).toBe('rzp_test_12345');
+  });
 });
 
 describe('parseCorsOrigins', () => {

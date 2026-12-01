@@ -6,11 +6,13 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Lock, ShieldCheck } from 'lucide-react';
 
-import { formatCurrency, PAYMENT_METHOD_LABELS } from '@medicare/shared';
+import { formatCurrency, PAYMENT_METHODS, PAYMENT_METHOD_LABELS } from '@medicare/shared';
 import type { CheckoutSummaryPayload, DeliveryAddress, PaymentMethod } from '@medicare/shared';
 
 import { FormField } from '../auth/FormField';
-import { getCheckoutSummary, placeOrder } from '../../lib/cartClient';
+import { useCart } from './CartContext';
+import { createRazorpayOrder, getCheckoutSummary, placeOrder } from '../../lib/cartClient';
+import { loadRazorpayCheckoutScript } from '../../lib/razorpay';
 
 /** The address of a customer that never checked out. */
 const EMPTY_ADDRESS: DeliveryAddress = {
@@ -47,6 +49,7 @@ function createIdempotencyKey(): string {
  */
 export function CheckoutView() {
   const router = useRouter();
+  const { reload: reloadCart } = useCart();
   const [summary, setSummary] = useState<CheckoutSummaryPayload | null>(null);
   const [address, setAddress] = useState<DeliveryAddress>(EMPTY_ADDRESS);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
@@ -113,17 +116,97 @@ export function CheckoutView() {
       return;
     }
 
+    const normalizedAddress: DeliveryAddress = {
+      ...address,
+      line2: address.line2 || null,
+    };
+
     setIsPlacing(true);
+
+    if (paymentMethod === PAYMENT_METHODS.RAZORPAY) {
+      try {
+        const [RazorpayCheckout, gatewayOrder] = await Promise.all([
+          loadRazorpayCheckoutScript(),
+          createRazorpayOrder(normalizedAddress),
+        ]);
+
+        const rzp = new RazorpayCheckout({
+          key: gatewayOrder.keyId,
+          amount: gatewayOrder.amount,
+          currency: gatewayOrder.currency,
+          name: 'MediCare+ Pharmacy',
+          description: 'Medicine Order (Test Mode)',
+          order_id: gatewayOrder.orderId,
+          prefill: {
+            name: gatewayOrder.customerName,
+            email: gatewayOrder.customerEmail,
+            contact: gatewayOrder.customerPhone,
+          },
+          theme: {
+            color: '#0f766e',
+          },
+          handler: async (paymentResult) => {
+            try {
+              const result = await placeOrder(
+                {
+                  deliveryAddress: normalizedAddress,
+                  paymentMethod: PAYMENT_METHODS.RAZORPAY,
+                  razorpay: {
+                    razorpayOrderId: paymentResult.razorpay_order_id,
+                    razorpayPaymentId: paymentResult.razorpay_payment_id,
+                    razorpaySignature: paymentResult.razorpay_signature,
+                  },
+                },
+                idempotencyKey.current,
+              );
+
+              reloadCart();
+              router.push('/order/' + encodeURIComponent(result.order.orderNumber));
+              router.refresh();
+            } catch (err) {
+              setFormError(
+                err instanceof Error
+                  ? err.message
+                  : 'Payment could not be verified. Please try again.',
+              );
+              setIsPlacing(false);
+            }
+          },
+          modal: {
+            ondismiss: () => {
+              setFormError('Payment window closed before completion. You can try again.');
+              setIsPlacing(false);
+            },
+          },
+        });
+
+        rzp.on('payment.failed', (failure) => {
+          setFormError(
+            failure.error?.description ?? 'Razorpay test payment failed. Please try again.',
+          );
+          setIsPlacing(false);
+        });
+
+        rzp.open();
+      } catch (err) {
+        setFormError(
+          err instanceof Error ? err.message : 'Unable to start Razorpay checkout.',
+        );
+        setIsPlacing(false);
+      }
+      return;
+    }
 
     try {
       const result = await placeOrder(
         {
-          deliveryAddress: { ...address, line2: address.line2 || null },
+          deliveryAddress: normalizedAddress,
           paymentMethod,
         },
         idempotencyKey.current,
       );
 
+      reloadCart();
       router.push('/order/' + encodeURIComponent(result.order.orderNumber));
       router.refresh();
     } catch (error) {
@@ -249,30 +332,43 @@ export function CheckoutView() {
           </h2>
 
           <div className="mc-checkout__payment" role="radiogroup" aria-label="Payment method">
-            {summary.paymentMethods.map((option) => (
-              <label className="mc-checkout__payment-option" key={option.method}>
-                <input
-                  type="radio"
-                  name="payment-method"
-                  value={option.method}
-                  aria-label={PAYMENT_METHOD_LABELS[option.method]}
-                  checked={paymentMethod === option.method}
-                  onChange={() => setPaymentMethod(option.method)}
-                  disabled={isPlacing}
-                />
-                <span>
-                  <span className="mc-checkout__payment-title">
-                    {PAYMENT_METHOD_LABELS[option.method]}
+            {summary.paymentMethods.map((option) => {
+              const isRazorpay = option.method === PAYMENT_METHODS.RAZORPAY;
+              const isConfigured = !isRazorpay || summary.razorpayConfigured !== false;
+
+              return (
+                <label className="mc-checkout__payment-option" key={option.method}>
+                  <input
+                    type="radio"
+                    name="payment-method"
+                    value={option.method}
+                    aria-label={PAYMENT_METHOD_LABELS[option.method]}
+                    checked={paymentMethod === option.method}
+                    onChange={() => setPaymentMethod(option.method)}
+                    disabled={isPlacing}
+                  />
+                  <span>
+                    <span className="mc-checkout__payment-title">
+                      {PAYMENT_METHOD_LABELS[option.method]}
+                    </span>
+                    <span className="mc-form-note">
+                      {isRazorpay
+                        ? isConfigured
+                          ? 'Pay online using UPI, Test Cards, or Netbanking (Razorpay Test Mode).'
+                          : 'Test Mode keys (RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET) are not configured on the backend yet.'
+                        : 'Pay the courier when the order arrives.'}
+                    </span>
                   </span>
-                  <span className="mc-form-note">Pay the courier when the order arrives.</span>
-                </span>
-              </label>
-            ))}
+                </label>
+              );
+            })}
           </div>
 
           <p className="mc-form-note">
-            <ShieldCheck size={14} aria-hidden="true" /> No online payment is integrated yet, so
-            cash on delivery is the only method.
+            <ShieldCheck size={14} aria-hidden="true" />{' '}
+            {paymentMethod === PAYMENT_METHODS.RAZORPAY
+              ? 'Payments are verified on the server using Razorpay cryptographic signatures.'
+              : 'Cash on delivery is collected when your medicines arrive.'}
           </p>
         </section>
 
@@ -306,10 +402,14 @@ export function CheckoutView() {
           </span>
           <span className="mc-btn__label">
             {isPlacing
-              ? 'Placing the order...'
+              ? paymentMethod === PAYMENT_METHODS.RAZORPAY
+                ? 'Processing Razorpay payment...'
+                : 'Placing the order...'
               : isBlocked
                 ? 'The order cannot be placed yet'
-                : 'Place the order'}
+                : paymentMethod === PAYMENT_METHODS.RAZORPAY
+                  ? 'Pay with Razorpay (Test Mode)'
+                  : 'Place the order'}
           </span>
         </button>
       </form>

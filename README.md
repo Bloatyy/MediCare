@@ -60,8 +60,10 @@ cp .env.example .env
 | `COOKIE_SAMESITE`   | no            | `lax`                                                               | `lax`                                                     | `strict` | `none` — SameSite policy of the cookies   |
 | `COOKIE_DOMAIN`     | no            | _empty_                                                             | Optional domain of the session cookie                     |
 | `ADMIN_NAME`        | no            | _empty_                                                             | Display name of the administrator (bootstrap script only) |
-| `ADMIN_EMAIL`       | no            | _empty_                                                             | Address of the administrator (bootstrap script only)      |
-| `ADMIN_PASSWORD`    | no            | _empty_                                                             | Password of the administrator (bootstrap script only)     |
+| `ADMIN_EMAIL`         | no            | _empty_                                                             | Address of the administrator (bootstrap script only)      |
+| `ADMIN_PASSWORD`      | no            | _empty_                                                             | Password of the administrator (bootstrap script only)     |
+| `RAZORPAY_KEY_ID`     | no            | _empty_                                                             | Razorpay Key ID (`rzp_test_...` in dev/test)              |
+| `RAZORPAY_KEY_SECRET` | no            | _empty_                                                             | Razorpay Key Secret paired with `RAZORPAY_KEY_ID`         |
 
 The API validates these variables with Zod on boot. Invalid values stop the
 process with a readable error; `.env` files are git-ignored and must never be
@@ -192,10 +194,11 @@ receive 403 on every cart and checkout route.
 - `POST /api/checkout` accepts an optional `Idempotency-Key` header. A
   repeated submission answers with the order that already exists instead of
   creating a second one.
-- No payment gateway is integrated and the project documents no payment
-  decision, so the only method is cash on delivery and the order starts with
-  the payment status `pending`. The delivery charge is 0, because no
-  delivery tariff is defined yet.
+- Payment methods include Cash on Delivery (`cod`, starting as `pending`) and
+  **Razorpay Test Mode** (`razorpay`) in the Next.js storefront (`/checkout`),
+  which creates a Razorpay order via `POST /api/checkout/razorpay/order` and
+  verifies the HMAC-SHA256 payment signature on the backend before marking the
+  order `paid`. The delivery charge is 0, because no delivery tariff is defined yet.
 
 The React storefront uses the hash routes `#/cart`, `#/checkout` and
 `#/order/<orderNumber>`, the Next.js storefront the routes `/cart`,
@@ -284,6 +287,7 @@ npm run preview --workspace @medicare/react-app
 | DELETE | `/api/cart/items/:medicineId`              | Removes one medicine from the cart                    |
 | DELETE | `/api/cart`                                | Empties the cart                                      |
 | GET    | `/api/checkout/summary`                    | The server-calculated summary of the checkout         |
+| POST   | `/api/checkout/razorpay/order`             | Creates a Razorpay Test Mode order for the cart       |
 | POST   | `/api/checkout`                            | Places the order (accepts `Idempotency-Key`)          |
 | GET    | `/api/orders`                              | Authenticated customer's orders (paginated)           |
 | GET    | `/api/orders/:id`                          | Order details (customer-owned or staff)               |
@@ -375,6 +379,32 @@ npm run test
 - `apps/react-app` — React Testing Library tests for the storefront.
 - `apps/backend` — Supertest tests for the health endpoints and the Zod
   environment schema.
+
+## Deployment (Vercel + Render)
+
+This monorepo deploys cleanly across two Vercel projects (storefronts) and one Render web service (Express API):
+
+1. **Backend API on Render (`render.yaml`):**
+   - Connect the repository as a Blueprint (`render.yaml`) or Web Service with **Root Directory** `.`.
+   - Set environment variables on Render:
+     - `DATABASE_URL` (MongoDB Atlas URI)
+     - `CORS_ORIGINS` (comma-separated Vercel URLs for both storefronts)
+     - `COOKIE_SECURE=true` and `COOKIE_SAMESITE=none`
+     - `PRESCRIPTION_STORAGE_DRIVER=s3` (plus `S3_*` variables for persistent prescription files across restarts)
+     - Optional `RAZORPAY_KEY_ID` & `RAZORPAY_KEY_SECRET`
+
+2. **Next.js Storefront on Vercel (`apps/next-app/vercel.json`):**
+   - Set **Root Directory** to `apps/next-app`.
+   - Vercel automatically uses `apps/next-app/vercel.json` (`framework: "nextjs"`).
+   - Set Vercel Environment Variables:
+     - `API_BASE_URL` = `https://<your-render-api>.onrender.com`
+     - `NEXT_PUBLIC_API_BASE_URL` = `/api` (proxied through `next.config.mjs` rewrites so session cookies stay first-party for SSR routes)
+
+3. **React Storefront on Vercel (`apps/react-app/vercel.json`):**
+   - Set **Root Directory** to `apps/react-app`.
+   - Vercel automatically uses `apps/react-app/vercel.json` (`framework: "vite"`, `outputDirectory: "dist"`).
+   - Set Vercel Environment Variable:
+     - `VITE_API_BASE_URL` = `https://<your-render-api>.onrender.com`
 
 ## Further reading
 

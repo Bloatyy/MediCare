@@ -17,6 +17,7 @@ export const CART_ROUTES = {
 export const CHECKOUT_ROUTES = {
   create: '/checkout',
   summary: '/checkout/summary',
+  razorpayOrder: '/checkout/razorpay/order',
 } as const;
 
 /** The header that carries the idempotency key of a checkout. */
@@ -33,12 +34,13 @@ export const CART_LIMITS = {
 /**
  * The payment methods the project supports.
  *
- * No payment gateway is integrated: cash on delivery is the only method, so
- * the order is created with a pending payment status and the money is
- * collected when the order is delivered.
+ * Cash on delivery creates orders with `pending` payment status. Online
+ * payment uses Razorpay (test mode in development) and marks the order `paid`
+ * after backend HMAC-SHA256 signature verification.
  */
 export const PAYMENT_METHODS = {
   CASH_ON_DELIVERY: 'cod',
+  RAZORPAY: 'razorpay',
 } as const;
 
 export type PaymentMethod = (typeof PAYMENT_METHODS)[keyof typeof PAYMENT_METHODS];
@@ -46,11 +48,13 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[keyof typeof PAYMENT_METHOD
 /** Ordered list of every valid payment method. */
 export const PAYMENT_METHOD_VALUES = [
   PAYMENT_METHODS.CASH_ON_DELIVERY,
+  PAYMENT_METHODS.RAZORPAY,
 ] as const satisfies readonly PaymentMethod[];
 
 /** Human readable label for every payment method. */
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   [PAYMENT_METHODS.CASH_ON_DELIVERY]: 'Cash on delivery',
+  [PAYMENT_METHODS.RAZORPAY]: 'Online payment (Razorpay)',
 };
 
 /** The payment states of an order. */

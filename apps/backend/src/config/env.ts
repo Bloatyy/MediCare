@@ -140,6 +140,16 @@ export const envSchema = z
       .enum(['true', 'false'])
       .default('false')
       .transform((value) => value === 'true'),
+    /** Razorpay Key ID (use rzp_test_... for test mode). */
+    RAZORPAY_KEY_ID: z.preprocess(
+      (value) => (typeof value === 'string' && value.trim().length === 0 ? undefined : value),
+      z.string().trim().min(1, 'RAZORPAY_KEY_ID cannot be empty').optional(),
+    ),
+    /** Razorpay Key Secret paired with RAZORPAY_KEY_ID. */
+    RAZORPAY_KEY_SECRET: z.preprocess(
+      (value) => (typeof value === 'string' && value.trim().length === 0 ? undefined : value),
+      z.string().trim().min(1, 'RAZORPAY_KEY_SECRET cannot be empty').optional(),
+    ),
   })
   .superRefine((value, ctx) => {
     if (value.NODE_ENV === 'production' && !value.SESSION_SECRET) {
@@ -175,6 +185,26 @@ export const envSchema = z
         path: ['S3_SECRET_ACCESS_KEY'],
         message:
           'S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY have to be configured together',
+      });
+    }
+
+    if (Boolean(value.RAZORPAY_KEY_ID) !== Boolean(value.RAZORPAY_KEY_SECRET)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['RAZORPAY_KEY_SECRET'],
+        message: 'RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET have to be configured together',
+      });
+    }
+
+    if (
+      value.NODE_ENV !== 'production' &&
+      value.RAZORPAY_KEY_ID &&
+      !value.RAZORPAY_KEY_ID.startsWith('rzp_test_')
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['RAZORPAY_KEY_ID'],
+        message: 'RAZORPAY_KEY_ID must be a test key (rzp_test_...) outside production',
       });
     }
   });

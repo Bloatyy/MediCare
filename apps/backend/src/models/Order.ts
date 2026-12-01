@@ -73,6 +73,8 @@ export interface OrderRecord {
   total: number;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
+  /** Gateway payment identifier (e.g. Razorpay pay_...) when paid online. */
+  paymentReference?: string;
   status: OrderStatus;
   /** The append-only audit trail of status transitions. */
   statusHistory: OrderStatusHistoryRecord[];
@@ -317,6 +319,11 @@ const orderSchema = new Schema<OrderRecord>(
       },
       default: 'pending',
     },
+    paymentReference: {
+      type: String,
+      trim: true,
+      maxlength: [128, 'The payment reference must be at most 128 characters long'],
+    },
     status: {
       type: String,
       required: [true, 'The order status is required'],
@@ -377,6 +384,12 @@ orderSchema.index({ orderNumber: 1 }, { unique: true, name: 'order_number_unique
 orderSchema.index(
   { idempotencyKey: 1 },
   { unique: true, name: 'order_idempotency_key_unique', sparse: true },
+);
+
+/** Prevent the same online gateway payment id from fulfilling two separate orders. */
+orderSchema.index(
+  { paymentReference: 1 },
+  { unique: true, name: 'order_payment_reference_unique', sparse: true },
 );
 
 /** The order history of a customer is read newest first. */

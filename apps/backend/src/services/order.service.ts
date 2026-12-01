@@ -84,6 +84,7 @@ export function toPublicOrder(document: OrderDocument): Order {
     status: document.status,
     paymentMethod: document.paymentMethod,
     paymentStatus: document.paymentStatus,
+    ...(document.paymentReference ? { paymentReference: document.paymentReference } : {}),
     items,
     deliveryAddress,
     subtotal: document.subtotal,
@@ -120,6 +121,7 @@ export interface CreateOrderInput {
   total: number;
   paymentMethod: OrderRecord['paymentMethod'];
   paymentStatus: OrderRecord['paymentStatus'];
+  paymentReference?: string | null;
   idempotencyKey?: string;
 }
 
@@ -159,6 +161,7 @@ export async function createOrder(
         total: input.total,
         paymentMethod: input.paymentMethod,
         paymentStatus: input.paymentStatus,
+        ...(input.paymentReference ? { paymentReference: input.paymentReference } : {}),
         status: ORDER_STATUSES.PLACED,
         statusHistory: [
           {
