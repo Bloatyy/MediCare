@@ -42,7 +42,10 @@ interface CartRequestInit {
  * A rejected token is refreshed once and the request is repeated, so an
  * expired token never surfaces as an error in the interface.
  */
-async function csrfRequest<TData>(path: string, init: CartRequestInit = {}): Promise<TData> {
+export async function csrfRequest<TData>(
+  path: string,
+  init: CartRequestInit = {},
+): Promise<TData> {
   const send = (token: string) =>
     apiRequest<TData>(path, {
       ...BROWSER_OPTIONS,

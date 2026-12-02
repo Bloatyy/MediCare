@@ -9,6 +9,7 @@ import { medicineRouter } from './medicine.routes.js';
 import { ordersRouter } from './order.routes.js';
 import { pharmacistRouter } from './pharmacist.routes.js';
 import { prescriptionRouter } from './prescription.routes.js';
+import { reviewRouter } from './review.routes.js';
 import { userRouter } from './user.routes.js';
 
 export const apiRouter = Router();
@@ -23,3 +24,4 @@ apiRouter.use(pharmacistRouter);
 apiRouter.use(cartRouter);
 apiRouter.use(checkoutRouter);
 apiRouter.use(ordersRouter);
+apiRouter.use(reviewRouter);

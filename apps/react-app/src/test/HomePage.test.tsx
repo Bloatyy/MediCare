@@ -67,4 +67,35 @@ describe('HomePage', () => {
     expect(screen.getByRole('link', { name: 'Account' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeTruthy();
   });
+
+  it('asks an anonymous visitor to sign in before writing a review', async () => {
+    renderWithAuth(<HomePage />);
+
+    expect(await screen.findByRole('button', { name: 'Sign in to write a review' })).toBeTruthy();
+    expect(screen.queryByLabelText('Your review')).toBeNull();
+  });
+
+  it('lets a signed-in customer post a review that replaces a sample card', async () => {
+    vi.stubGlobal('fetch', createAuthFetchMock({ user: TEST_USER }));
+
+    renderWithAuth(<HomePage />);
+
+    // The row starts with the three sample testimonials and no open form.
+    expect(screen.getAllByText('Sample customer')).toHaveLength(3);
+    expect(screen.queryByLabelText('Your review')).toBeNull();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Write a review' }));
+    const textarea = screen.getByLabelText('Your review');
+
+    fireEvent.click(screen.getByLabelText('4 stars'));
+    fireEvent.change(textarea, { target: { value: 'Fast delivery and friendly pharmacist.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Post review' }));
+
+    expect(await screen.findByText('Thank you! Your review is now live.')).toBeTruthy();
+    expect(screen.getByText('Fast delivery and friendly pharmacist.')).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Rated 4 out of 5' })).toBeTruthy();
+    // Still one row of three: the real review took the place of a sample.
+    expect(screen.getAllByText('Sample customer')).toHaveLength(2);
+    expect(screen.queryByLabelText('Your review')).toBeNull();
+  });
 });

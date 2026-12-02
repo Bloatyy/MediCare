@@ -8,7 +8,6 @@ import {
   HeartPulse,
   Phone,
   Pill,
-  Quote,
   ShieldCheck,
   Star,
   Stethoscope,
@@ -18,6 +17,7 @@ import type { Medicine } from '@medicare/shared';
 
 import { MedicineCard } from '../MedicineCard';
 import { BENEFITS, CATEGORIES, STATS, STEPS, TESTIMONIALS } from './content';
+import { CustomerReviews } from './CustomerReviews';
 import { HeroArt } from './HeroArt';
 
 /*
@@ -380,28 +380,8 @@ export function Testimonials() {
           description="Care that shows up in the small details, from the first search to the doorstep."
         />
 
-        <ul className="mc-testimonials">
-          {TESTIMONIALS.map((item) => (
-            <li className="mc-testimonial" key={item.id}>
-              <Quote className="mc-testimonial__quote-icon" size={40} aria-hidden="true" />
-              <span className="mc-testimonial__stars" role="img" aria-label="Rated 5 out of 5">
-                {[0, 1, 2, 3, 4].map((star) => (
-                  <Star key={star} size={16} aria-hidden="true" />
-                ))}
-              </span>
-              <blockquote className="mc-testimonial__text">{item.quote}</blockquote>
-              <span className="mc-testimonial__author">
-                <span className="mc-testimonial__avatar" aria-hidden="true">
-                  {item.role.charAt(0)}
-                </span>
-                <span>
-                  <span className="mc-testimonial__name">{item.name}</span>
-                  <span className="mc-testimonial__role">{item.role}</span>
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
+        {/* Real reviews replace these samples as they come in. */}
+        <CustomerReviews samples={TESTIMONIALS} />
       </div>
     </section>
   );

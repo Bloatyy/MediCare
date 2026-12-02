@@ -862,6 +862,12 @@ the repository; earlier entries are listed in module order.
       - Added `createRazorpayOrder` to `lib/cartClient.ts`.
       - Updated `CheckoutView.tsx` to offer Razorpay Test Mode alongside Cash on Delivery, open the Razorpay modal, verify payment on backend, and update order confirmation (`/order/[orderNumber]`) and order detail (`OrderDetailView.tsx`) views.
     - **Tests:** Added unit tests in `tests/env.test.ts` and `tests/payment.service.test.ts`, plus integration tests against MongoDB in `tests/checkout.integration.test.ts` (order creation, signature verification, forged signature rejection, missing verification rejection).
+22. **2026-12-02 - CORS origin trailing slash fix.** Production logins were blocked because `CORS_ORIGINS` on Render held `https://medicare-react-chi.vercel.app/` while browsers send the origin without the slash. `parseCorsOrigins` now strips trailing slashes (test in `tests/env.test.ts`).
+23. **2026-12-02 - Customer reviews on the home page.**
+    - **Shared:** `REVIEW_ROUTES`, `REVIEW_LIMITS` (rating 1-5, comment 10-500 characters, 3 listed) and the `CustomerReview` / `CreateReviewInput` / `ReviewListPayload` / `ReviewPayload` types.
+    - **Backend:** `Review` model (`reviews` collection, unique `userId`, so one review per customer that is replaced on re-post), `validation/reviews.ts` (strict Zod schema), `services/review.service.ts` (`listReviews`, `saveReview`, `toReviewerName` shows "First L." only), `GET /api/reviews` (public) and `POST /api/reviews` (`requireAuth` + `customer` role + CSRF).
+    - **Storefronts:** `CustomerReviews` renders the single row of three testimonial cards in both apps: real reviews (newest first) take the place of the sample testimonials, which fill the remaining slots. Below it a one-line prompt: "Sign in to write a review" for visitors, a "Write a review" toggle that opens a compact star-rating + textarea form for customers, nothing for staff. New `mc-reviews__cta`, `mc-review-form`, `mc-rating-input` and `mc-star--empty` classes in `packages/shared/design-tokens/home.css`. The Next.js `csrfRequest` in `lib/cartClient.ts` is now exported and reused by `lib/reviewsClient.ts`.
+    - **Tests:** `apps/backend/tests/review.api.test.ts` (7) and two React `HomePage` tests. Lint, typecheck, tests (backend 170 passed / 130 skipped without `MONGODB_TEST_URI`, React 85, Next 34) and build pass. Reviews are published without moderation; there is no admin delete yet.
 
 ## Known Issues
 

@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 import type { Mock } from 'vitest';
 
-import type { PublicUser } from '@medicare/shared';
+import type { CustomerReview, PublicUser } from '@medicare/shared';
 
 export const TEST_USER: PublicUser = {
   id: '507f1f77bcf86cd799439011',
@@ -51,6 +51,7 @@ export interface AuthApiMockOptions {
  */
 export function createAuthFetchMock(options: AuthApiMockOptions = {}): Mock {
   let currentUser = options.user === undefined ? null : options.user;
+  let reviews: CustomerReview[] = [];
 
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
@@ -86,6 +87,25 @@ export function createAuthFetchMock(options: AuthApiMockOptions = {}): Mock {
       currentUser = user;
 
       return jsonResponse({ success: true, data: { user } });
+    }
+
+    if (url.includes('/reviews') && method === 'GET') {
+      return jsonResponse({ success: true, data: { reviews } });
+    }
+
+    if (url.includes('/reviews') && method === 'POST') {
+      const body = JSON.parse(String(init?.body ?? '{}')) as { rating: number; comment: string };
+      const review = {
+        id: 'review-' + (reviews.length + 1),
+        authorName: 'Test C.',
+        rating: body.rating,
+        comment: body.comment,
+        createdAt: '2026-12-01T00:00:00.000Z',
+        updatedAt: '2026-12-01T00:00:00.000Z',
+      };
+      reviews = [review, ...reviews];
+
+      return jsonResponse({ success: true, data: { review } });
     }
 
     if (url.includes('/medicines') && method === 'GET') {

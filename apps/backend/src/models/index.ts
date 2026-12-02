@@ -3,6 +3,7 @@ import { Cart } from './Cart.js';
 import { Medicine } from './Medicine.js';
 import { Order } from './Order.js';
 import { Prescription } from './Prescription.js';
+import { Review } from './Review.js';
 import { User } from './User.js';
 
 /** Every model the API owns. */
@@ -12,6 +13,7 @@ export const models = {
   Medicine,
   Order,
   Prescription,
+  Review,
   User,
 };
 

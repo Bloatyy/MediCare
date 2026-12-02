@@ -188,6 +188,18 @@ line: `medicineId`, `name`, `brand`, `slug`, `price`, `quantity`,
 `itemCount`, `paymentMethod` (`cod` | `razorpay`), `paymentStatus` (`pending` |
 `paid` | `failed`), `paymentReference?` (unique, sparse), `status` (`placed`), `createdAt`, `updatedAt`.
 
+### `reviews` (`Review`)
+
+`userId` (unique: one review per customer, re-posting replaces it),
+`authorName` (the "First L." display name snapshot), `rating` (1-5),
+`comment` (10-500 characters), `createdAt`, `updatedAt`. `GET /api/reviews`
+is public and lists the 3 newest; `POST /api/reviews` needs a customer
+session and the CSRF token. On the home page they replace the sample
+testimonials in the single row of three cards (`CustomerReviews` in both storefronts). Reviews are published
+without moderation.
+
+### Order snapshots
+
 The item and address values are snapshots: a later price change, a renamed
 medicine or a changed address never rewrites the history of an order. The
 order status starts at `placed`; the fulfilment states belong to Module 6.
@@ -628,7 +640,11 @@ Run from `online-pharmacy/`.
 | `npm run preview --workspace @medicare/react-app`                                                  | Serve the production build of the storefront (port 4173)                                      |
 
 The API, the two front ends and the preview server all have to be listed in
-`CORS_ORIGINS`, otherwise the browser blocks the API calls.
+`CORS_ORIGINS`, otherwise the browser blocks the API calls. Origins are
+matched exactly (scheme + host + port, no path); `parseCorsOrigins` strips a
+trailing slash, so `https://app.vercel.app/` is accepted as
+`https://app.vercel.app`. Vercel preview URLs are distinct origins and are not
+allowed unless listed.
 
 ## Testing commands
 

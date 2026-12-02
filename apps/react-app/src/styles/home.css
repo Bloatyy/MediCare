@@ -796,6 +796,87 @@
   font-size: var(--mc-text-sm);
 }
 
+/* Empty stars of a real review with fewer than five stars. */
+.mc-testimonial__stars .mc-star--empty {
+  color: var(--mc-border);
+}
+
+/* --- Customer reviews (written by signed-in customers) ------------------- */
+
+/* One compact line under the cards: a short note and the action. */
+.mc-reviews__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mc-space-3);
+  margin-top: var(--mc-space-6);
+  color: var(--mc-text-muted);
+  font-size: var(--mc-text-sm);
+}
+
+.mc-review-form {
+  max-width: 640px;
+  margin: var(--mc-space-6) auto 0;
+  padding: var(--mc-space-6);
+  border: 1px solid var(--mc-border);
+  border-radius: var(--mc-radius-xl);
+  background-color: var(--mc-white);
+  box-shadow: var(--mc-shadow-card);
+}
+
+.mc-review-form .mc-form {
+  margin-top: var(--mc-space-4);
+}
+
+.mc-review-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mc-rating-input {
+  display: flex;
+  gap: var(--mc-space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mc-rating-input__star {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--mc-radius-md);
+  color: var(--mc-border);
+  cursor: pointer;
+  transition: color var(--mc-duration-base) var(--mc-ease-out);
+}
+
+.mc-rating-input__star[data-active='true'] {
+  color: var(--mc-amber-400);
+}
+
+.mc-rating-input__star svg {
+  fill: currentColor;
+}
+
+/* The native radio stays in the page for keyboards and screen readers. */
+.mc-rating-input__radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.mc-rating-input__radio:focus-visible + .mc-rating-input__star {
+  box-shadow: var(--mc-shadow-focus);
+}
+
 /* --- Call-to-action banner ----------------------------------------------- */
 
 .mc-cta-banner {
