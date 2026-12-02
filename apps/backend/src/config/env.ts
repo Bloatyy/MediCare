@@ -239,10 +239,15 @@ export function resetEnvCache(): void {
   cachedEnv = null;
 }
 
-/** Splits the comma separated CORS_ORIGINS value into a list of origins. */
+/**
+ * Splits the comma separated CORS_ORIGINS value into a list of origins.
+ * Trailing slashes are stripped because a browser's Origin header never has
+ * one, and the origin check is an exact match: a URL pasted from the address
+ * bar would otherwise silently block every request from that front end.
+ */
 export function parseCorsOrigins(value: string): string[] {
   return value
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter((origin) => origin.length > 0);
 }

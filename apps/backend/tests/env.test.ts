@@ -126,6 +126,13 @@ describe('parseCorsOrigins', () => {
     expect(parseCorsOrigins('http://localhost:5173,,')).toEqual(['http://localhost:5173']);
   });
 
+  it('strips trailing slashes so origins match the browser Origin header', () => {
+    expect(parseCorsOrigins('https://example.vercel.app/, http://localhost:5173//')).toEqual([
+      'https://example.vercel.app',
+      'http://localhost:5173',
+    ]);
+  });
+
   it('allows every local front end by default', () => {
     const origins = parseCorsOrigins(parseEnv({}).CORS_ORIGINS);
 
